@@ -5,7 +5,9 @@
 纯静态页面，无构建步骤：`index.html` 包含全部内容和脚本。姊妹站点：[市场参与者图鉴](https://icelos2027.github.io/market-atlas/)。
 
 ## 在 iPhone 上使用
-用 Safari 打开网址 → 分享 → 添加到主屏幕。打开过一次后可以离线阅读（`sw.js` 缓存页面和用到的字体分块）。
+用 Safari 打开网址 → 分享 → 添加到主屏幕。打开过一次后可以离线阅读（`sw.js` 在第一次打开时存好页面和全部用得到的字体）。
+
+`fonts/` 和 `sw.js` 里的版本号由本机脚本 `reading/wenkai/refresh.py` 按 `index.html` 的内容生成：改完页面后运行一次再提交。
 
 ## 素材与许可
 - 字体：[霞鹜文楷 GB 屏幕阅读版](https://github.com/lxgw/LxgwWenKai-Screen)（SIL OFL 1.1），网页分包来自 [lxgw-wenkai-screen-web](https://github.com/CMBill/lxgw-wenkai-screen-web)。许可证见 `licenses/`。

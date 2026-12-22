@@ -14,8 +14,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="fonts/lxgwwenkaigbscreen/result.min.css">
-<link rel="stylesheet" href="fonts/lxgwwenkaimonogbscreen/result.min.css">
+<link rel="stylesheet" href="fonts/ui.css">
 <style>
 /* 布局：左侧固定索引（按策略类别分组）＋ 右侧一次只看一个策略；窄屏时索引变成顶部下拉。
    配色沿用「慢慢联系」：燕麦（默认）/ 暮紫，各有浅深两套；不用纯白纯黑，无动画，实线边框。 */
@@ -30,13 +29,13 @@
   --accent-text: #faf7f2;
   --accent-soft: #ebe1d3;
   --accent-strong: #5e4a34;
-  --other: #5f7a94;          /* 第二色：卖方 / 对比序列（灰蓝） */
+  --other: #4e677f;          /* 第二色：卖方 / 对比序列（灰蓝） */
   --other-soft: #e2e6e9;
-  --warn: #9a7a35;
+  --warn: #775c24;
   --illo-ink: #8c7b66;
   --illo-fill: #e8dcc9;
   --font-body: 'LXGW WenKai GB Screen', 'LXGW WenKai Screen', 'LXGW WenKai', 'LXGW WenKai TC', 'Kaiti SC', 'STKaiti', -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif;
-  --font-data: 'LXGW WenKai Mono GB Screen', 'LXGW WenKai Mono TC', 'LXGW WenKai Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-data: 'LXGW WenKai Mono GB Screen', 'LXGW WenKai GB Screen', 'LXGW WenKai Mono TC', 'LXGW WenKai Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   --fs-s: 0.8125rem;
   --fs-m: 0.9375rem;
   --fs-b: 1rem;
@@ -49,7 +48,7 @@
 :root[data-palette="dusk"] {
   --bg: #eeecf1; --surface: #f8f7fa; --surface-2: #e6e3ec; --text: #322f3a; --muted: #625e75;
   --border: #dcd8e3; --accent: #645e80; --accent-text: #f8f7fa; --accent-soft: #e3e0ec; --accent-strong: #4a4563;
-  --other: #5c7f8f; --other-soft: #e0e7ea; --warn: #8f7738; --illo-ink: #7d7896; --illo-fill: #dfdbea;
+  --other: #486877; --other-soft: #e0e7ea; --warn: #745f2b; --illo-ink: #7d7896; --illo-fill: #dfdbea;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -101,10 +100,15 @@ p { margin: 0; }
 .prefs { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; font-size: var(--fs-s); color: var(--muted); }
 .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: var(--surface); }
 .seg button { font: inherit; font-size: var(--fs-s); color: var(--text); background: transparent; border: 0; padding: 4px 12px; min-height: 30px; cursor: pointer; }
-@media (pointer: coarse) { .seg button { min-height: 36px; padding: 4px 14px; } .btn { min-height: 40px; } }
+@media (pointer: coarse) {
+  .seg button, .btn, input[type="number"] { min-height: 44px; } .seg button { padding: 4px 14px; }
+  .brand a, .links a, .pager a, .refs a, .src a { display: inline-flex; align-items: center; min-height: 44px; }
+  .ctrl input[type="range"] { height: 44px; margin: 0; }
+}
 .seg button + button { border-left: 1px solid var(--border); }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
 .pref { display: flex; align-items: center; gap: 8px; }
+.prefs-btn { display: none; }
 
 .layout { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 40px; padding-top: 24px; }
 .index { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); align-self: start; max-height: calc(100vh - 32px); overflow-y: auto; display: flex; flex-direction: column; gap: 18px; padding-right: 4px; }
@@ -127,7 +131,7 @@ main { min-width: 0; max-width: 820px; display: flex; flex-direction: column; ga
 .chip b { color: var(--text); font-weight: 400; }
 
 section { display: flex; flex-direction: column; gap: 14px; }
-section > h2 { font-size: var(--fs-l); display: flex; align-items: baseline; gap: 10px; }
+section > h2 { font-size: var(--fs-l); display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
 section > h2 .tag { font-size: var(--fs-s); font-weight: 400; color: var(--muted); }
 .prose { display: flex; flex-direction: column; gap: 12px; max-width: 40em; }
 .note { font-size: var(--fs-s); color: var(--muted); max-width: 46em; }
@@ -143,10 +147,11 @@ section > h2 .tag { font-size: var(--fs-s); font-weight: 400; color: var(--muted
 .lane .ah { fill: var(--accent); }
 .lane .ln-s { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.4; }
 .lane .ln-nc { fill: var(--bg); stroke: var(--border); }
-.lane .ln-n { font-family: var(--font-data); font-size: 11px; fill: var(--muted); }
+.lane .ln-n { font-family: var(--font-data); font-size: 12px; fill: var(--muted); }
 ol.steps { margin: 0; padding-left: 1.6em; display: flex; flex-direction: column; gap: 4px; max-width: 44em; font-size: var(--fs-m); }
 ol.steps li::marker { font-family: var(--font-data); color: var(--muted); }
 ol.steps .sn { color: var(--muted); }
+.narrow { display: none; }
 
 .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 16px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .panel .bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
@@ -228,6 +233,18 @@ svg.chart .halo { paint-order: stroke; stroke: var(--surface); stroke-width: 4px
 .smap .band-l { font-size: 12px; fill: var(--muted); }
 .smap .t-strong { font-weight: 700; }
 .smap a:hover text, .smap a:focus-visible text { fill: var(--accent-strong); text-decoration: underline; }
+.tmap { flex-direction: column; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); }
+.tmap .band { padding: 10px 12px 4px; }
+.tmap .band + .band { border-top: 1px solid var(--border); }
+.tmap .band > p { display: flex; flex-wrap: wrap; gap: 0 10px; align-items: baseline; }
+.tmap .band > p span { font-size: var(--fs-s); color: var(--muted); }
+.tmap .row { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 10px; align-items: center; min-height: 44px; color: var(--text); text-decoration: none; font-size: var(--fs-m); }
+.tmap .scale { min-height: 0; font-size: var(--fs-s); color: var(--muted); }
+.tmap .trk { position: relative; align-self: stretch; }
+.tmap .scale .trk { height: 1.7em; }
+.tmap .trk b { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--border); }
+.tmap .trk i { position: absolute; top: 50%; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: var(--accent); }
+.tmap .scale .trk span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 .groups { display: flex; flex-direction: column; gap: 22px; }
 .grp { display: flex; flex-direction: column; gap: 8px; }
 .grp h3 { font-size: var(--fs-m); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
@@ -250,12 +267,29 @@ svg.chart .halo { paint-order: stroke; stroke: var(--surface); stroke-width: 4px
 .lineup .cap { min-height: 1.5em; }
 
 @media (max-width: 860px) {
+  .wide { display: none; }
+  .narrow { display: revert; }
+  .diagram, .smap { display: none; }
+  .tmap.narrow { display: flex; }
+  ol.steps { gap: 12px; padding-left: 2em; }
+  ol.steps .who { display: block; font-size: var(--fs-s); color: var(--accent-strong); }
   .layout { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 16px; }
   .index { display: none; }
   .picker { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-s); color: var(--muted); }
-  .picker select { font: inherit; font-size: var(--fs-b); color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; }
+  .picker select { font: inherit; font-size: var(--fs-b); color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; min-height: 44px; }
 }
 @media (max-width: 560px) {
+  .top { gap: 8px 12px; padding-block: 8px; }
+  .brand { gap: 0 12px; flex: 1 1 0; min-width: 0; }
+  .prefs-btn { display: inline-block; }
+  .prefs { display: none; flex-basis: 100%; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .prefs.open { display: flex; }
+  .panel { padding: 14px; }
+  th { white-space: normal; }
+  td:first-child { min-width: 3.4em; }
+  .wide-col { display: none !important; }
+  .formula { white-space: normal; }
+  th, td { padding: 5px 6px; }
   .grid2, dl.two, .axes { grid-template-columns: minmax(0, 1fr); }
   .head h1 { font-size: var(--fs-xl); }
   .ctrl { grid-template-columns: minmax(6.5em, 8.5em) minmax(0, 1fr) 4em; }
@@ -268,7 +302,8 @@ svg.chart .halo { paint-order: stroke; stroke: var(--surface); stroke-width: 4px
 <div class="shell">
   <header class="top">
     <div class="brand"><a href="#overview">量化策略图鉴</a><span class="sub">20 类策略 · 交互图中的数据均为模拟</span></div>
-    <div class="prefs">
+    <button type="button" class="btn quiet prefs-btn" id="prefs-btn" aria-expanded="false" aria-controls="prefs">显示设置</button>
+    <div class="prefs" id="prefs">
       <div class="pref"><span id="lbl-pal">配色</span><div class="seg" role="group" aria-labelledby="lbl-pal"><button type="button" id="pal-oat" data-pal="oat">燕麦</button><button type="button" id="pal-dusk" data-pal="dusk">暮紫</button></div></div>
       <div class="pref"><span id="lbl-theme">深浅</span><div class="seg" role="group" aria-labelledby="lbl-theme"><button type="button" id="theme-system" data-theme-pick="system">跟随系统</button><button type="button" id="theme-light" data-theme-pick="light">浅</button><button type="button" id="theme-dark" data-theme-pick="dark">深</button></div></div>
       <div class="pref"><span id="lbl-font">字号</span><div class="seg" role="group" aria-labelledby="lbl-font"><button type="button" id="font-normal" data-font="normal">标准</button><button type="button" id="font-large" data-font="large">大</button></div></div>
@@ -655,7 +690,7 @@ const E = [
   flow: { lanes: ['行情', '特征', '模型', '执行', '交易所'], steps: [
     [0, 1, '新快照：买一 40 手，卖一 15 手'],
     [1, 1, '不平衡度 0.73，价差一跳'],
-    [1, 2, '下一次变动向上的概率 0.67'],
+    [1, 2, '下一次变动向上的概率 0.78'],
     [2, 3, '概率超过阈值，预期收益大于成本'],
     [3, 4, '在卖一买入'],
     [4, 3, '成交'],
@@ -792,7 +827,7 @@ const E = [
   money: '赚的是期权买方为保险支付的溢价。',
   fail: '跳空：价格一步跨过很远，来不及对冲；波动率上升时需要追加保证金，可能在最不利的时候被迫平仓。',
   terms: [['隐含波动率', '从期权价格反推出的波动率。'], ['实现波动率', '事后按实际价格计算的波动率。'], ['跨式', '同时买入或卖出同一行权价的看涨和看跌期权。'], ['vega', '期权价值对波动率的敏感度。']],
-  related: ['gamma', 'grid', 'sizing'], ma: [['ib-dealer', '投行交易台']],
+  related: ['gamma', 'grid', 'sizing'], ma: [['ib-dealer', '银行间债券与利率交易商']],
   refs: ['Carr, Wu (2009). Variance Risk Premiums. Review of Financial Studies.', 'Bakshi, Kapadia (2003). Delta-Hedged Gains and the Negative Market Volatility Risk Premium. Review of Financial Studies.'],
   widgets: [['策略示意：每日盈亏的形状', 'volsell']] },
 
@@ -895,7 +930,7 @@ const E = [
   one: '试的参数和想法越多，越容易找到一条回测很好、实际没有优势的净值曲线。',
   shape: '把一千条纯随机的净值曲线放在一起，挑出最好的一条，它看起来像一个稳定盈利的策略。判断一个策略是否真有优势，最直接的方法是把它的净值曲线和一组用打乱数据生成的曲线混在一起，看能不能把它认出来。认不出来，统计量再好看也不可信。',
   does: [
-    '多重检验：试了 N 个没有优势的策略，最好那个的夏普比率大致按 √(2 ln N) 增长。Bailey 与 López de Prado 的通缩夏普比率按试验次数做修正。',
+    '多重检验：用一年数据试 N 个没有优势的策略，最好那个的夏普比率平均约为 1.5（N = 10）、2.5（N = 100）、3.2（N = 1000）；常见的估算 √(2 ln N) 是它的上界，N 越大越接近。Bailey 与 López de Prado 的通缩夏普比率按试验次数做修正。',
     '样本外检验：留出从未看过的数据。滚动前推：用过去一段数据优化，在下一段检验，滚动重复。',
     '对照组检验：打乱信号与收益的对应关系，或把价格序列随机平移，生成“没有优势”的对照组，看真实结果是否落在对照组的分布之外。',
     '常见错误：未来函数（用到了当时还不知道的数据，例如用收盘价决定当天开盘的下单）；幸存者偏差（只用今天还存在的品种）；成交假设过于乐观（价格一触及挂单价就算成交，实际需要排队）；成本低估。'
@@ -945,6 +980,7 @@ document.querySelectorAll('button[data-pal]').forEach(b => b.addEventListener('c
 document.querySelectorAll('button[data-font]').forEach(b => b.addEventListener('click', () => { prefs.font = b.dataset.font; applyPrefs(); }));
 document.querySelectorAll('button[data-theme-pick]').forEach(b => b.addEventListener('click', () => { prefs.theme = b.dataset.themePick; applyPrefs(); }));
 applyPrefs();
+$('#prefs-btn').addEventListener('click', ev => { const open = $('#prefs').classList.toggle('open'); ev.currentTarget.setAttribute('aria-expanded', String(open)); });
 
 /* ---------- 目录 ---------- */
 function buildIndex() {
@@ -962,7 +998,7 @@ function buildIndex() {
 
 /* ---------- 泳道图（一个交易周期） ---------- */
 function laneSvg(f) {
-  const n = f.lanes.length, LW = 158, PX = 40, HH = 48, SH = 46;
+  const n = f.lanes.length, LW = 148, PX = 36, HH = 48, SH = 46;
   const W = PX + n * LW + 8, H = HH + 22 + f.steps.length * SH;
   const cx = i => PX + LW * i + LW / 2;
   let s = `<svg class="lane" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="交易步骤图：${f.lanes.join('、')}">`;
@@ -970,7 +1006,7 @@ function laneSvg(f) {
   f.steps.forEach((st, i) => { const y = HH + 26 + i * SH; s += `<line class="ln-row" x1="30" x2="${W - 4}" y1="${y + SH / 2}" y2="${y + SH / 2}"/>`; });
   f.lanes.forEach((l, i) => {
     s += `<line class="ln-l" x1="${cx(i)}" x2="${cx(i)}" y1="40" y2="${H - 6}"/>`;
-    s += `<rect class="ln-h" x="${cx(i) - 70}" y="6" width="140" height="34" rx="6"/><text x="${cx(i)}" y="28" text-anchor="middle">${l}</text>`;
+    s += `<rect class="ln-h" x="${cx(i) - 66}" y="6" width="132" height="34" rx="6"/><text x="${cx(i)}" y="28" text-anchor="middle">${l}</text>`;
   });
   f.steps.forEach((st, i) => {
     const [a, b, label] = st; const y = HH + 26 + i * SH;
@@ -1004,14 +1040,16 @@ function stratMap() {
     const [xv, b, yf, side] = e.pos, x = xs(xv), y = T + b * BH + yf * BH, l = side === 'l';
     s += `<a href="#${e.id}" aria-label="${e.name}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" style="fill:var(--accent)"/><text x="${(l ? x - 10 : x + 10).toFixed(1)}" y="${(y + 4.5).toFixed(1)}" text-anchor="${l ? 'end' : 'start'}">${e.short}</text></a>`;
   });
-  return `<div class="smap"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="策略地图：横轴为典型持仓周期，纵轴为收益来源">${s}</svg></div>`;
+  const pc = v => ((v + 1.5) / 8.7 * 100).toFixed(1), tk = [[0, '1 秒'], [1.78, '1 分'], [3.56, '1 时'], [4.94, '1 天'], [6.41, '1 月']], ln = tk.map(([v]) => `<b style="left:${pc(v)}%"></b>`).join('');
+  const nar = `<div class="tmap narrow">${bands.map(([a, b], i) => `<div class="band"><p>${a}<span>${b}</span></p><div class="row scale" aria-hidden="true"><span>典型持仓周期</span><span class="trk">${tk.map(([v, t]) => `<span style="left:${pc(v)}%">${t}</span>`).join('')}</span></div>${E.filter(e => e.pos && e.pos[1] === i).sort((x, y) => x.pos[0] - y.pos[0]).map(e => `<a class="row" href="#${e.id}"><span>${e.short}</span><span class="trk" aria-hidden="true">${ln}<i style="left:${pc(e.pos[0])}%"></i></span></a>`).join('')}</div>`).join('')}</div>`;
+  return nar + `<div class="smap"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="策略地图：横轴为典型持仓周期，纵轴为收益来源">${s}</svg></div>`;
 }
 
 function overview() {
   const groups = GROUPS.map(([g, name, what]) => `<div class="grp"><h3>${name} <span class="tag">${what}</span></h3><div class="cards">${E.filter(e => e.g === g).map(e => `<a class="card" href="#${e.id}"><span>${e.name}</span><small>${e.hold} · 形状：${e.phys}</small></a>`).join('')}</div></div>`).join('');
   return `<div class="head"><p class="crumb">总览</p><h1>每种策略赚的是什么钱，长什么样</h1>
     <p class="lead">20 类常见量化策略。每一页先给形状和对应的物理量，再给一个交易周期的流程、秒级和分钟级的对应现象、需要检验的统计量。每页都有一个可以操作的模拟示意。</p></div>
-  <section><h2>策略地图 <span class="tag">横向是持仓周期，纵向是收益来源；点击名称查看，窄屏上可以左右滑动</span></h2>${stratMap()}
+  <section><h2>策略地图 <span class="tag">横向是持仓周期，纵向是收益来源；点击名称查看</span></h2>${stratMap()}
     <p class="note">“研究与执行”一组（执行、仓位、回测）适用于所有策略，没有放在图上。位置是典型情况，同一种策略有不同时间尺度的版本。</p></section>
   <section><h2>全部策略</h2><div class="groups">${groups}</div></section>
   <section><h2>读每一页时问三个问题</h2><div class="axes">
@@ -1030,9 +1068,9 @@ function entry(e) {
   h += `<section><h2>形状与物理对应 <span class="tag">${e.phys}</span></h2><p class="shape">${e.shape}</p></section>`;
   (e.widgets || []).forEach(([title, fn]) => { h += `<section><h2>${title} <span class="tag">模拟数据</span></h2><div class="panel" id="w-${fn}"></div></section>`; });
   h += `<section><h2>具体怎么做</h2><div class="prose">${e.does.map(p => `<p>${p}</p>`).join('')}</div></section>`;
-  h += `<section><h2>一个交易周期 <span class="tag">${e.flow.steps.length} 步 · 横向为参与方，纵向为先后顺序</span></h2>
+  h += `<section><h2>一个交易周期 <span class="tag">${e.flow.steps.length} 步 · <span class="wide">横向为参与方，纵向为先后顺序</span><span class="narrow">每步写明从谁到谁</span></span></h2>
     <div class="diagram">${laneSvg(e.flow)}</div>
-    <ol class="steps">${e.flow.steps.map(s => `<li>${s[2]}${s[3] ? `<span class="sn">：${s[3]}</span>` : ''}</li>`).join('')}</ol></section>`;
+    <ol class="steps">${e.flow.steps.map(s => `<li><span class="who narrow">${e.flow.lanes[s[0]]}${s[0] === s[1] ? '' : ' → ' + e.flow.lanes[s[1]]}</span>${s[2]}${s[3] ? `<span class="sn">：${s[3]}</span>` : ''}</li>`).join('')}</ol></section>`;
   h += `<section><h2>放到秒级和分钟级</h2><div class="prose"><p>${e.tick}</p></div></section>`;
   h += `<section><h2>再看统计量</h2><ul class="rules">${e.stats.map(t => `<li>${t}</li>`).join('')}</ul></section>`;
   h += `<section><h2>关键参数</h2><dl class="terms">${e.params.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl></section>`;
@@ -1060,7 +1098,7 @@ function route(scroll) {
 /* ================= 绘图工具 ================= */
 const col = c => `var(--${c})`;
 /* 图表按内容区实际宽度绘制，手机上文字保持原始大小 */
-const CW = () => Math.max(320, Math.min(640, ((document.querySelector('#content') || {}).clientWidth || 672) - 34));
+const CW = () => Math.max(280, Math.min(640, ((document.querySelector('#content') || {}).clientWidth || 672) - 34));
 const rngOf = seed => { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 const gaussOf = rnd => () => { let u = 0, v = 0; while (!u) u = rnd(); while (!v) v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
 const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
@@ -1076,15 +1114,21 @@ function ticks(lo, hi, n = 4) {
   const out = []; for (let v = Math.ceil(lo / st - 1e-9) * st; v <= hi + 1e-9; v += st) out.push(+v.toFixed(10));
   return { out, d: decOf(st) };
 }
+/* 估算文字宽度（12 px）；汉字和全角标点按一整格算 */
+const tw = t => [...String(t)].reduce((s, c) => s + (c.charCodeAt(0) > 0x2e7f ? 12 : 6.7), 0);
+const wrapT = (t, w) => { const out = ['']; for (const c of t) { if (tw(out[out.length - 1] + c) > w && !/[）。，、；]/.test(c)) out.push(''); out[out.length - 1] += c; } return out; };
+/* 一行放不下就换行的图例：[颜色, 文字, 是否虚线] */
+function legendRow(items, x0, y0, xMax) {
+  let x = x0, y = y0, s = '';
+  items.forEach(([c, t, dash, tc]) => { const w = 24 + tw(t); if (x > x0 && x + w > xMax) { x = x0; y += 17; } s += `<line x1="${x}" x2="${x + 18}" y1="${y - 4}" y2="${y - 4}" style="stroke:${col(c)};stroke-width:2${dash ? ';stroke-dasharray:5 4' : ''}"/><text x="${x + 23}" y="${y}" style="fill:${col(tc || 'muted')}">${t}</text>`; x += w + 14; });
+  return { s, y };
+}
 function spreadLabels(labs, gap) { labs.sort((a, b) => a.y - b.y); for (let i = 1; i < labs.length; i++) if (labs[i].y - labs[i - 1].y < gap) labs[i].y = labs[i - 1].y + gap; return labs; }
 
 /* 时间序列：多个面板共用横轴 */
 function plot(o) {
-  const Wd = o.w || CW(), L = o.l ?? 52, R = o.r ?? 84, n = o.n;
-  const x = i => L + i / Math.max(1, n - 1) * (Wd - L - R);
-  let y0 = 6, s = '';
-  for (const p of o.panels) {
-    if (p.title) { y0 += 18; s += `<text x="${L}" y="${y0 - 6}" class="t-strong">${p.title}</text>`; }
+  const Wd = Math.min(o.w || 1e4, CW()), nar = Wd < 420, n = o.n;
+  const geo = o.panels.map(p => {
     const vals = [];
     (p.series || []).forEach(se => se.d.forEach(v => { if (v != null && isFinite(v)) vals.push(v); }));
     (p.hl || []).forEach(h => vals.push(h.v));
@@ -1093,10 +1137,23 @@ function plot(o) {
     let lo = p.lo ?? Math.min(...vals), hi = p.hi ?? Math.max(...vals);
     if (!(hi > lo)) { lo -= 1; hi += 1; }
     const pad = (hi - lo) * 0.06; if (p.lo == null) lo -= pad; if (p.hi == null) hi += pad;
+    const tk = ticks(lo, hi, p.nt || 4); return { lo, hi, tk, txt: tk.out.map(v => p.fmt ? p.fmt(v) : fmt(v, tk.d)) };
+  });
+  const L = Math.max(nar ? 26 : o.l ?? 52, ...geo.flatMap(g => g.txt).map(t => tw(t) + 10)), R = nar ? 8 : o.r ?? 84;
+  const x = i => L + i / Math.max(1, n - 1) * (Wd - L - R);
+  let y0 = 6, s = '';
+  o.panels.forEach((p, pi) => {
+    const { lo, hi, tk, txt } = geo[pi];
+    if (p.title) wrapT(p.title, Wd - L - 4).forEach(t => { y0 += 17; s += `<text x="${L}" y="${y0 - 5}" class="t-strong">${t}</text>`; });
+    if (nar) {
+      const seen = new Set(), it = [];
+      (p.series || []).forEach(se => { if (se.label) it.push([se.c || 'muted', /^[+−\-×\d]/.test(se.label) ? '终点 ' + se.label : se.label, se.dash]); });
+      (p.hl || []).forEach(h => { if (h.label && !seen.has(h.label)) { seen.add(h.label); it.push([h.c || 'muted', h.label, h.dash]); } });
+      if (it.length) { const g = legendRow(it, L, y0 + 11, Wd); s += g.s; y0 = g.y + 6; }
+    }
     const h = p.h || 170, y = v => y0 + (hi - Math.max(lo, Math.min(hi, v))) / (hi - lo) * h;
     (p.shade || []).forEach(([a, b, c]) => { s += `<rect x="${x(a).toFixed(1)}" y="${y0}" width="${Math.max(0.6, x(b) - x(a)).toFixed(1)}" height="${h}" style="fill:${col(c)}"/>`; });
-    const tk = ticks(lo, hi, p.nt || 4);
-    tk.out.forEach(v => { s += `<line class="grid" x1="${L}" x2="${Wd - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text x="${L - 6}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" class="num">${p.fmt ? p.fmt(v) : fmt(v, tk.d)}</text>`; });
+    tk.out.forEach((v, ti) => { s += `<line class="grid" x1="${L}" x2="${Wd - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text x="${L - 6}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" class="num">${txt[ti]}</text>`; });
     const labs = [];
     (p.hl || []).forEach(hh => { s += `<line x1="${L}" x2="${Wd - R}" y1="${y(hh.v).toFixed(1)}" y2="${y(hh.v).toFixed(1)}" style="stroke:${col(hh.c || 'muted')};stroke-width:${hh.w || 1}${hh.dash ? ';stroke-dasharray:5 4' : ''}"/>`; if (hh.label) labs.push({ y: y(hh.v) + 4, t: hh.label, c: hh.c || 'muted' }); });
     if (p.bars) {
@@ -1111,9 +1168,9 @@ function plot(o) {
       if (se.label) { let k = se.d.length - 1; while (k > 0 && (se.d[k] == null || !isFinite(se.d[k]))) k--; labs.push({ y: y(se.d[k]) + 4, t: se.label, c: se.lc || (se.c === 'muted' ? 'muted' : 'text') }); }
     });
     (p.dots || []).forEach(dt => { s += `<circle cx="${x(dt.i).toFixed(1)}" cy="${y(dt.v).toFixed(1)}" r="${dt.r || 3.2}" style="fill:${col(dt.c || 'accent-strong')};stroke:var(--surface);stroke-width:1"/>`; });
-    spreadLabels(labs, 14).forEach(l => { s += `<text x="${Wd - R + 6}" y="${l.y.toFixed(1)}" style="fill:${col(l.c)}">${l.t}</text>`; });
+    if (!nar) spreadLabels(labs, 14).forEach(l => { s += `<text x="${Wd - R + 6}" y="${l.y.toFixed(1)}" style="fill:${col(l.c)}">${l.t}</text>`; });
     y0 += h + (p.gap ?? 14);
-  }
+  });
   (o.xl || []).forEach(([i, t, a]) => { s += `<text x="${x(i).toFixed(1)}" y="${y0 + 6}" text-anchor="${a || 'middle'}" class="num">${t}</text>`; });
   const H = y0 + (o.xl ? 12 : 0);
   return `<svg class="chart" viewBox="0 0 ${Wd} ${H.toFixed(0)}" role="img" aria-label="${o.aria || ''}">${s}</svg>`;
@@ -1121,7 +1178,7 @@ function plot(o) {
 
 /* 数值横轴：散点、曲线、柱 */
 function xy(o) {
-  const Wd = o.w || 420, H = o.h || 260, L = o.l ?? 52, R = o.r ?? 18, T = o.ylab ? 26 : 12, B = o.xlab ? 46 : 28;
+  const Wd = Math.min(o.w || 420, CW()), nar = Wd < 420, H = o.h || 260, T = o.ylab ? 26 : 12, B = o.xlab ? 46 : 28;
   const ax = [], ay = [];
   (o.pts || []).forEach(p => { ax.push(p[0]); ay.push(p[1]); });
   (o.curves || []).forEach(c => c.pts.forEach(p => { ax.push(p[0]); ay.push(p[1]); }));
@@ -1130,12 +1187,13 @@ function xy(o) {
   let ylo = o.ylo ?? Math.min(...ay), yhi = o.yhi ?? Math.max(...ay);
   if (!(yhi > ylo)) { ylo -= 1; yhi += 1; }
   if (o.ylo == null) ylo -= (yhi - ylo) * 0.05; if (o.yhi == null) yhi += (yhi - ylo) * 0.06;
+  const ty = ticks(ylo, yhi, o.ny || 4), yt = ty.out.map(v => o.fy ? o.fy(v) : fmt(v, ty.d));
+  const L = Math.max(nar ? 26 : o.l ?? 52, ...yt.map(t => tw(t) + 10)), R = nar ? 12 : o.r ?? 18;
   const cx = v => Math.max(L, Math.min(Wd - R, L + (v - xlo) / (xhi - xlo) * (Wd - L - R)));
   const cy = v => Math.max(T, Math.min(H - B, T + (yhi - v) / (yhi - ylo) * (H - T - B)));
   let s = '';
   (o.polys || []).forEach(pg => { s += `<path d="${pg.pts.map((p, i) => `${i ? 'L' : 'M'}${cx(p[0]).toFixed(1)},${cy(p[1]).toFixed(1)}`).join('')}Z" style="fill:${col(pg.c || 'accent-soft')}"/>`; });
-  const ty = ticks(ylo, yhi, o.ny || 4);
-  ty.out.forEach(v => { s += `<line class="grid" x1="${L}" x2="${Wd - R}" y1="${cy(v).toFixed(1)}" y2="${cy(v).toFixed(1)}"/><text x="${L - 6}" y="${(cy(v) + 4).toFixed(1)}" text-anchor="end" class="num">${o.fy ? o.fy(v) : fmt(v, ty.d)}</text>`; });
+  ty.out.forEach((v, ti) => { s += `<line class="grid" x1="${L}" x2="${Wd - R}" y1="${cy(v).toFixed(1)}" y2="${cy(v).toFixed(1)}"/><text x="${L - 6}" y="${(cy(v) + 4).toFixed(1)}" text-anchor="end" class="num">${yt[ti]}</text>`; });
   const xt = o.xt || ticks(xlo, xhi, o.nx || 5).out.map(v => [v, o.fx ? o.fx(v) : fmt(v, decOf(v))]);
   xt.forEach(([v, t]) => { s += `<text x="${cx(v).toFixed(1)}" y="${H - B + 16}" text-anchor="middle" class="num">${t}</text>`; });
   s += `<line class="axis" x1="${L}" x2="${Wd - R}" y1="${H - B}" y2="${H - B}"/>`;
@@ -1145,17 +1203,17 @@ function xy(o) {
   (o.pts || []).forEach(p => { s += `<circle cx="${cx(p[0]).toFixed(1)}" cy="${cy(p[1]).toFixed(1)}" r="2.2" style="fill:${col(o.pc || 'muted')};opacity:0.5"/>`; });
   (o.curves || []).forEach(c => {
     s += `<path d="${c.pts.map((p, i) => `${i ? 'L' : 'M'}${cx(p[0]).toFixed(1)},${cy(p[1]).toFixed(1)}`).join('')}" style="fill:none;stroke:${col(c.c || 'accent')};stroke-width:${c.w || 2}${c.dash ? ';stroke-dasharray:5 4' : ''}"/>`;
-    if (c.label) { const [lx, ly, la] = c.lp || [c.pts[c.pts.length - 1][0], c.pts[c.pts.length - 1][1], 'end']; s += `<text class="halo" x="${(cx(lx) + (la === 'start' ? 6 : la === 'end' ? -6 : 0)).toFixed(1)}" y="${(cy(ly) - 7).toFixed(1)}" text-anchor="${la}" style="fill:${col(c.lc || 'text')}">${c.label}</text>`; }
+    if (c.label) { const [lx, ly, la] = c.lp || [c.pts[c.pts.length - 1][0], c.pts[c.pts.length - 1][1], 'end']; s += `<text class="halo" x="${(cx(lx) + (la === 'start' ? 6 : la === 'end' ? -6 : 0)).toFixed(1)}" y="${(cy(ly) + (c.lp && c.lp[3] != null ? c.lp[3] : -7)).toFixed(1)}" text-anchor="${la}" style="fill:${col(c.lc || 'text')}">${c.label}</text>`; }
   });
   (o.marks || []).forEach(m => { s += `<circle cx="${cx(m.x).toFixed(1)}" cy="${cy(m.y).toFixed(1)}" r="${m.r || 4.5}" style="fill:${col(m.c || 'accent-strong')};stroke:var(--surface);stroke-width:1.5"/>`; if (m.label) s += `<text class="halo" x="${(cx(m.x) + (m.a === 'end' ? -8 : 8)).toFixed(1)}" y="${(cy(m.y) + (m.dy ?? -8)).toFixed(1)}" text-anchor="${m.a || 'start'}" style="fill:${col(m.lc || 'text')}">${m.label}</text>`; });
   if (o.xlab) s += `<text x="${((L + Wd - R) / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle">${o.xlab}</text>`;
-  if (o.ylab) s += `<text x="${L - 6}" y="14" text-anchor="start">${o.ylab}</text>`;
+  if (o.ylab) s += `<text x="${nar ? 2 : L - 6}" y="14" text-anchor="start">${o.ylab}</text>`;
   return `<svg class="chart" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="${o.aria || ''}">${s}</svg>`;
 }
 
 /* 横向条形（有正负） */
 function hbars(items, o = {}) {
-  const Wd = o.w || CW(), L = o.l ?? 120, R = o.r ?? 70, rh = o.rh || 28, H = items.length * rh + 6;
+  const Wd = o.w || CW(), nar = Wd < 420, L = nar ? Math.max(...items.map(d => tw(d.label))) + 14 : o.l ?? 120, R = nar ? Math.max(8, ...items.map(d => d.tag ? tw(d.tag) + 14 : 0)) : o.r ?? 70, rh = o.rh || 28, H = items.length * rh + 6;
   const m = Math.max(...items.map(d => Math.abs(d.v))) || 1, mid = L + (Wd - L - R) / 2, half = (Wd - L - R) / 2 - 44;
   let s = `<line class="axis" x1="${mid}" x2="${mid}" y1="2" y2="${H - 2}"/>`;
   items.forEach((d, i) => {
@@ -1315,7 +1373,7 @@ W.pairs = el => {
 
 /* 日内均值回归 */
 W.vwaprev = el => {
-  const v = { day: 'range', k: 2, seed: 7 };
+  const v = { day: 'range', k: 2, seed: 11 };
   const defs = [['k', '带宽倍数 k', 1, 3.5, 0.1, x => x.toFixed(1)]];
   el.innerHTML = `<div class="bar">${segs(el, 'day', '当天类型', [['range', '震荡日'], ['trend', '趋势日']], v)}<button type="button" class="btn quiet" data-act="seed">换一天</button></div>
     ${ctl(el, defs, v)}<div class="cv"></div><p class="msg"></p>
@@ -1353,16 +1411,22 @@ W.grid = el => {
   const defs = [['sp', '格距（%）', 0.3, 3, 0.1, x => x.toFixed(1)]];
   el.innerHTML = `<div class="bar">${segs(el, 'path', '价格路径', [['range', '来回震荡'], ['down', '单边下跌'], ['up', '单边上涨']], v)}<button type="button" class="btn quiet" data-act="seed">换一条路径</button></div>
     ${ctl(el, defs, v)}<div class="cv"></div><p class="msg"></p>
-    <p class="note">中心价 100，向下每穿过一条格线买入 1 份，向上每穿过一条卖出 1 份（期货网格，可以持有空头）。已实现部分按后进先出配对计算，不计手续费。</p>`;
+    <p class="note">中心价 100。中心价以下，每跌过一条格线买入 1 份，回升到上一条格线时卖出；中心价以上，每涨过一条格线卖出 1 份，回落到下一条格线时买回（期货网格，可以持有空头）。一条格线上的单没平掉之前，再次穿过不重复下单。不计手续费。</p>`;
   function upd() {
     const g = gaussOf(rngOf(v.seed * 6151 + { range: 0, down: 1, up: 2 }[v.path])), n = 400, P = [100];
     for (let i = 1; i < n; i++) P.push(v.path === 'range' ? P[i - 1] + 0.03 * (100 - P[i - 1]) + 0.7 * g() : P[i - 1] + (v.path === 'down' ? -0.07 : 0.07) + 0.6 * g());
-    const step = v.sp; let lvl = 0, cash = 0, I = 0, Rz = 0, pairs = 0, buys = 0, sells = 0; const stack = [], inv = [0], tot = [0], real = [0], unr = [0];
-    const trade = (dir, px) => { cash -= dir * px; I += dir; if (dir > 0) buys++; else sells++; const top = stack[stack.length - 1]; if (top && top.d === -dir) { stack.pop(); Rz += dir > 0 ? top.px - px : px - top.px; pairs++; } else stack.push({ d: dir, px }); };
+    const step = v.sp; let lvl = 0, cash = 0, I = 0, Rz = 0, pairs = 0, buys = 0, sells = 0; const stack = [], pxOf = k => 100 + step * k, inv = [0], tot = [0], real = [0], unr = [0];
+    /* 穿过第 k 条格线：dir = 1 向下（买），−1 向上（卖）。手里有隔一格以上的反向单就平掉，否则在中心价外侧开一份；同一条线上已有未平的单就不动 */
+    const cross = (k, dir) => {
+      const top = stack[stack.length - 1];
+      if (top && top.d === -dir) { if ((top.k - k) * dir < 1) return; stack.pop(); Rz += Math.abs(pxOf(top.k) - pxOf(k)); pairs++; }
+      else { if (k * dir >= 0 || (top && (top.k - k) * dir <= 0)) return; stack.push({ d: dir, k }); }
+      cash -= dir * pxOf(k); I += dir; if (dir > 0) buys++; else sells++;
+    };
     for (let i = 1; i < n; i++) {
       const nl = Math.floor((P[i] - 100) / step + 1e-9);
-      while (nl < lvl) { trade(1, 100 + step * lvl); lvl--; }
-      while (nl > lvl) { lvl++; trade(-1, 100 + step * lvl); }
+      while (nl < lvl) { cross(lvl, 1); lvl--; }
+      while (nl > lvl) { lvl++; cross(lvl, -1); }
       inv.push(I); const t = cash + I * P[i]; tot.push(t); real.push(Rz); unr.push(t - Rz);
     }
     const lo = Math.min(...P), hi = Math.max(...P), lines = [];
@@ -1372,7 +1436,7 @@ W.grid = el => {
       { h: 90, title: '库存（份，正为多头）', bars: { d: inv, merge: true }, hl: [{ v: 0 }] },
       { h: 130, title: '盈亏（点）', series: [{ d: unr, c: 'other', w: 1.5, label: '库存浮动' }, { d: real, c: 'accent', w: 1.5, dash: 1, label: '已实现' }, { d: tot, c: 'accent-strong', w: 2.2, label: '合计' }], hl: [{ v: 0 }] }],
       xl: [[0, '开始', 'start'], [n - 1, '结束', 'end']] });
-    el.querySelector('.msg').textContent = `买入 ${buys} 次，卖出 ${sells} 次，完成来回 ${pairs} 次，每次锁定 ${step.toFixed(1)} 点，已实现 ${sgn(Rz, 1)} 点。期末库存 ${I > 0 ? '+' : ''}${I} 份，库存浮动 ${sgn(unr[n - 1], 1)} 点，合计 ${sgn(tot[n - 1], 1)} 点。${v.path === 'range' ? '' : '单边行情里已实现收益仍在增加，但库存朝一个方向累积，浮亏大于已实现收益。'}`;
+    el.querySelector('.msg').textContent = `买入 ${buys} 次，卖出 ${sells} 次，完成来回 ${pairs} 次，每次锁定 ${step.toFixed(1)} 点，已实现 ${sgn(Rz, 1)} 点。期末库存 ${I > 0 ? '+' : ''}${I} 份，库存浮动 ${sgn(unr[n - 1], 1)} 点，合计 ${sgn(tot[n - 1], 1)} 点。${v.path === 'range' ? '' : `单边行情里已实现收益仍在增加，但库存朝一个方向累积${-unr[n - 1] > Rz ? '，浮亏大于已实现收益' : ''}。`}`;
   }
   bindCtl(el, defs, v, upd); bindSeg(el, v, upd);
   el.querySelector('[data-act="seed"]').addEventListener('click', () => { v.seed++; upd(); });
@@ -1451,9 +1515,9 @@ W.calendar = el => {
     const months = ['近月', '+1 月', '+2 月', '+3 月', '+4 月', '+5 月'];
     el.querySelector('.cv').innerHTML = xy({ w: CW(), h: 280, aria: '期限结构与持有成本上限', xlo: -0.3, xhi: 5.3, ylo: yl, yhi: yh, xt: months.map((t, m) => [m, t]), ylab: '价格（元/吨）',
       polys: [{ pts: [...bd.map((b, m) => [m, b]), [5, yh], [0, yh]], c: 'accent-soft' }],
-      curves: [{ pts: bd.map((b, m) => [m, b]), c: 'other', dash: 1, w: 1.6, label: '持有成本上限', lc: 'other', lp: [5, bd[5], 'end'] }, { pts: p.map((x, m) => [m, x]), c: 'accent', w: 2.2 }],
+      curves: [{ pts: bd.map((b, m) => [m, b]), c: 'other', dash: 1, w: 1.6, label: '持有成本上限', lc: 'other', lp: [0, bd[1], 'start', -30] }, { pts: p.map((x, m) => [m, x]), c: 'accent', w: 2.2 }],
       marks: p.map((x, m) => ({ x: m, y: x, r: ex[m] > 0 ? 5.5 : 3.5, c: ex[m] > 0 ? 'accent-strong' : 'accent', label: ex[m] > 0 ? `高出 ${fmt(ex[m])}` : '', a: m > 3 ? 'end' : 'start', dy: 18 })) });
-    el.querySelector('.tb').innerHTML = `<table><thead><tr><th>合约</th><th class="r">价格</th><th class="r">与近月之差</th><th class="r">持有成本上限</th><th class="r">超出部分</th><th>可以怎么做</th></tr></thead><tbody>${p.map((x, m) => `<tr class="${ex[m] > 0 ? 'hl' : ''}"><td>${months[m]}</td><td class="r">${fmt(x)}</td><td class="r">${m ? sgn(x - 3500) : '—'}</td><td class="r">${m ? fmt(bd[m]) : '—'}</td><td class="r">${m ? (ex[m] > 0 ? '+' + fmt(ex[m]) : '无') : '—'}</td><td>${!m ? '' : ex[m] > 0 ? '正套：买近月、卖这个月份，接货后在这个月份交割' : x < 3500 ? '反向市场：没有对称的下限，反套是方向判断' : '在成本以内，没有无风险的正套'}</td></tr>`).join('')}</tbody></table>`;
+    el.querySelector('.tb').innerHTML = `<table><thead><tr><th>合约</th><th class="r">价格</th><th class="r wide-col">与近月之差</th><th class="r">持有成本上限</th><th class="r">超出部分</th><th>可以怎么做</th></tr></thead><tbody>${p.map((x, m) => `<tr class="${ex[m] > 0 ? 'hl' : ''}"><td>${months[m]}</td><td class="r">${fmt(x)}</td><td class="r wide-col">${m ? sgn(x - 3500) : '—'}</td><td class="r">${m ? fmt(bd[m]) : '—'}</td><td class="r">${m ? (ex[m] > 0 ? '+' + fmt(ex[m]) : '无') : '—'}</td><td>${!m ? '' : ex[m] > 0 ? '正套：买近月、卖这个月份，接货后在这个月份交割' : x < 3500 ? '反向市场：没有对称的下限，反套是方向判断' : '在成本以内，没有无风险的正套'}</td></tr>`).join('')}</tbody></table>`;
   }
   bindCtl(el, defs, v, upd); bindSeg(el, v, upd);
   upd();
@@ -1539,7 +1603,7 @@ W.obi = el => {
   const r = rngOf(53), dotsS = Array.from({ length: 10 }, (_, k) => { const I = (k + 0.5) / 10; return [I, 1 / (1 + Math.exp(-5.5 * (I - 0.5))) + (r() - 0.5) * 0.06]; });
   function upd() {
     const bids = [v.qb, 35, 50, 42, 60], asks = [v.qa, 30, 45, 55, 48], I = v.qb / (v.qb + v.qa), micro = 4001 * I + 4000 * (1 - I);
-    const Wd = 400, rh = 22, gap = 72, cxm = Wd / 2, half = 150, sc = half / 80, top = 6;
+    const Wd = Math.min(400, CW()), rh = 22, gap = 72, cxm = Wd / 2, sc = (Wd / 2 - 50) / 80, top = 6;
     let s = ''; const yA = k => top + (4 - k) * rh, gTop = top + 5 * rh, gBot = gTop + gap, yB = k => gBot + k * rh;
     asks.forEach((q, k) => { const y = yA(k); s += `<rect x="${cxm + 28}" y="${y + 3}" width="${(q * sc * 0.75).toFixed(1)}" height="${rh - 6}" style="fill:var(--other)"/><text x="${cxm}" y="${y + rh / 2 + 4}" text-anchor="middle" class="num">${4001 + k}</text><text x="${(cxm + 34 + q * sc * 0.75).toFixed(1)}" y="${y + rh / 2 + 4}" class="num">${q}</text>`; });
     bids.forEach((q, k) => { const y = yB(k); s += `<rect x="${(cxm - 28 - q * sc * 0.75).toFixed(1)}" y="${y + 3}" width="${(q * sc * 0.75).toFixed(1)}" height="${rh - 6}" style="fill:var(--accent)"/><text x="${cxm}" y="${y + rh / 2 + 4}" text-anchor="middle" class="num">${4000 - k}</text><text x="${(cxm - 34 - q * sc * 0.75).toFixed(1)}" y="${y + rh / 2 + 4}" text-anchor="end" class="num">${q}</text>`; });
@@ -1719,7 +1783,7 @@ W.sizing = el => {
     const fmax = Math.min(0.95, Math.max(0.2, fs * 2.6)), fsArr = Array.from({ length: 81 }, (_, i) => i / 80 * fmax), gs = fsArr.map(f => gr(f) * 100);
     const lo = Math.max(-3, Math.min(...gs)), hi = Math.max(0.2, ...gs);
     const marks = fs > 0 ? [[fs / 2, '半凯利', 'start'], [fs, '凯利', 'start'], [2 * fs, '两倍凯利', 'end']].filter(([f]) => f < fmax).map(([f, t, a]) => ({ x: f, y: gr(f) * 100, label: t, a, c: f === fs ? 'accent-strong' : 'accent' })) : [];
-    el.querySelector('.cv').innerHTML = xy({ w: 400, h: 280, aria: '仓位比例与长期增长率', xlo: 0, xhi: fmax, ylo: lo, yhi: hi, xlab: '每次下注占资金的比例', ylab: '每次下注的平均对数增长（%）', fx: x => fmt(x * 100) + '%', hl: [{ v: 0 }],
+    el.querySelector('.cv').innerHTML = xy({ w: 400, h: 280, aria: '仓位比例与长期增长率', xlo: 0, xhi: fmax, ylo: lo, yhi: hi + (hi - lo) * 0.14, xlab: '每次下注占资金的比例', ylab: '每次下注的平均对数增长（%）', fx: x => fmt(x * 100) + '%', hl: [{ v: 0 }],
       curves: [{ pts: fsArr.map((f, i) => [f, Math.max(lo, gs[i])]), c: 'accent', w: 2.4 }], marks });
     if (fs <= 0) { el.querySelector('.cv2').innerHTML = ''; el.querySelector('.msg').textContent = `胜率 ${p.toFixed(2)}、盈亏比 ${b.toFixed(1)} 时期望收益不为正，凯利仓位为 0：任何正的下注比例都会让长期增长率为负。`; return; }
     const r = rngOf(v.seed * 4093), outs = Array.from({ length: 300 }, () => r() < p);
@@ -1743,8 +1807,8 @@ W.overfit = el => {
     const g = gaussOf(rngOf(v.seed * 2203 + v.N)), T = 250, keep = []; let best = null, bestS = -Infinity, bestF = -Infinity;
     for (let k = 0; k < v.N; k++) { const r = Array.from({ length: T }, () => g() * 0.01); let s = 0; const eq = [0, ...r.map(x => (s += x * 100))]; const sh = mean(r) / sd(r) * Math.sqrt(252); if (k < 30) keep.push(eq); if (eq[T] > bestF) { bestF = eq[T]; best = eq; bestS = sh; } }
     el.querySelector('.cv').innerHTML = plot({ n: T + 1, r: 120, aria: '随机策略的净值与其中最好的一个', panels: [{ h: 240, title: '累计收益（%）', series: [...keep.filter(e => e !== best).map(e => ({ d: e, c: 'muted', w: 0.8, op: 0.55 })), { d: best, c: 'accent-strong', w: 2.4, label: `最好：夏普 ${bestS.toFixed(2)}` }], hl: [{ v: 0 }] }], xl: [[0, '第 1 天', 'start'], [T, `第 ${T} 天`, 'end']] });
-    const ex = v.N > 1 ? Math.sqrt(2 * Math.log(v.N)) : 0;
-    el.querySelector('.msg').textContent = `${v.N} 个策略的真实期望收益都是 0。最好的那个年化夏普 ${bestS.toFixed(2)}，按 √(2 ln N) 粗略估计约为 ${ex.toFixed(2)}。一年数据下，夏普估计值本身的标准误约为 1。如果你在研究中试过 ${v.N} 组参数，回测里看到这样的夏普并不说明有优势。`;
+    const ex = { 1: 0, 10: 1.54, 100: 2.51, 1000: 3.24 }[v.N]; /* N 个标准正态数中最大值的平均 */
+    el.querySelector('.msg').textContent = `${v.N} 个策略的真实期望收益都是 0。最好的那个年化夏普 ${bestS.toFixed(2)}，${v.N > 1 ? `按公式，${v.N} 个里最好的平均约为 ${ex.toFixed(2)}` : '只试一个时，平均为 0'}。一年数据下，夏普估计值本身的标准误约为 1。如果你在研究中试过 ${v.N} 组参数，回测里看到这样的夏普并不说明有优势。`;
   }
   bindSeg(el, v, upd);
   el.querySelector('[data-act="seed"]').addEventListener('click', () => { v.seed++; upd(); });
